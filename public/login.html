@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Iniciar sesión | Huellas Express</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🐾</div>
+        <h1>Huellas Express</h1>
+        <p>Inicia sesión para hacer tus pedidos o gestionar entregas</p>
+      </div>
+
+      <div id="alerta" class="alert alert-error"></div>
+
+      <form id="formLogin">
+        <div class="form-group">
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" class="form-control" placeholder="ejemplo@correo.com" required />
+        </div>
+
+        <div class="form-group">
+          <label for="password">Contraseña</label>
+          <input type="password" id="password" class="form-control" placeholder="••••••••" required />
+        </div>
+
+        <button type="submit" id="btnEntrar" class="btn btn-primary btn-block">
+          Iniciar sesión
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        ¿No tienes cuenta? <a href="/registro.html">Regístrate aquí</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { iniciarSesion, obtenerUsuarioActual, traducirErrorAuth } from "./js/auth.js";
+
+    const form = document.getElementById("formLogin");
+    const alerta = document.getElementById("alerta");
+    const btnEntrar = document.getElementById("btnEntrar");
+
+    // Si ya tiene sesión abierta, redirige según su rol (polimorfismo)
+    obtenerUsuarioActual().then((usuario) => {
+      if (usuario) {
+        window.location.href = usuario.obtenerRutaInicio();
+      }
+    });
+
+    function mostrarError(msg) {
+      alerta.textContent = msg;
+      alerta.classList.add("show");
+    }
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alerta.classList.remove("show");
+      btnEntrar.disabled = true;
+      btnEntrar.textContent = "Ingresando...";
+
+      try {
+        const correo = document.getElementById("correo").value;
+        const password = document.getElementById("password").value;
+        const usuario = await iniciarSesion(correo, password);
+        window.location.href = usuario.obtenerRutaInicio();
+      } catch (err) {
+        mostrarError(traducirErrorAuth(err));
+        btnEntrar.disabled = false;
+        btnEntrar.textContent = "Iniciar sesión";
+      }
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,65 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuth() {
+      return request.auth != null;
+    }
+
+    function hasProfile() {
+      return isAuth() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid));
+    }
+
+    function getRol() {
+      return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.rol;
+    }
+
+    function isAdmin() {
+      return hasProfile() && getRol() == 'administrador';
+    }
+
+    function isRepartidor() {
+      return hasProfile() && getRol() == 'repartidor';
+    }
+
+    match /usuarios/{userId} {
+      allow read: if isAuth() && (request.auth.uid == userId || isAdmin() || isRepartidor());
+      allow create: if isAuth() && (request.auth.uid == userId || isAdmin());
+      allow update: if isAdmin() || (isAuth() && request.auth.uid == userId && request.resource.data.rol == resource.data.rol);
+      allow delete: if isAdmin();
+    }
+
+    match /productos/{prodId} {
+      allow read: if isAuth();
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (isAuth() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['stock_actual']));
+    }
+
+    match /categorias/{catId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    match /zonas_entrega/{zonaId} {
+      allow read: if isAuth();
+      allow write: if isAdmin();
+    }
+
+    match /pedidos/{pedidoId} {
+      allow read: if isAdmin()
+        || (isAuth() && resource.data.cliente_id == request.auth.uid)
+        || (isRepartidor() && resource.data.repartidor_id == request.auth.uid);
+      allow create: if isAuth() && request.resource.data.cliente_id == request.auth.uid;
+      allow update: if isAdmin()
+        || (isRepartidor() && resource.data.repartidor_id == request.auth.uid)
+        || (isAuth() && resource.data.cliente_id == request.auth.uid);
+      allow delete: if isAdmin();
+    }
+
+    match /movimientos_stock/{movId} {
+      allow read: if isAdmin();
+      allow create: if isAuth();
+      allow update, delete: if false;
+    }
+  }
+}

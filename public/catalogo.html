@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo | Huellas Express</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">🐾 Huellas <span>Express</span></div>
+    <nav class="nav-links">
+      <a href="/catalogo.html" class="nav-link active">Catálogo</a>
+      <a href="/mis-pedidos.html" class="nav-link">Mis pedidos</a>
+      <button id="btnAbrirCarrito" class="btn btn-secondary btn-sm">
+        🛒 Carrito (<span id="contadorCarrito">0</span>)
+      </button>
+    </nav>
+    <div class="user-pill">
+      <span id="nombreUsuario">Cargando...</span>
+      <button id="btnSalir" class="btn btn-outline btn-sm">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Catálogo de Productos</h1>
+        <p>Alimentos, snacks, higiene y accesorios para tu mascota con entrega rápida</p>
+      </div>
+    </div>
+
+    <div id="alertaGlobal" class="alert"></div>
+
+    <!-- Filtros -->
+    <section class="card" style="margin-bottom: 1.5rem;">
+      <div class="form-row">
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="busqueda">Buscar producto</label>
+          <input type="text" id="busqueda" class="form-control" placeholder="Ej. croquetas, arena, snacks, collar..." />
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filtroCategoria">Categoría</label>
+          <select id="filtroCategoria" class="form-control">
+            <option value="">Todas las categorías</option>
+          </select>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 0;">
+          <label for="filtroEspecie">Mascota</label>
+          <select id="filtroEspecie" class="form-control">
+            <option value="">Todas</option>
+            <option value="Perros">Perros</option>
+            <option value="Gatos">Gatos</option>
+            <option value="Ambos">Ambos</option>
+            <option value="Otros">Otros</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- Grid de productos -->
+    <section id="gridProductos" class="grid-products">
+      <div class="empty-state">Cargando catálogo...</div>
+    </section>
+  </main>
+
+  <!-- Modal Carrito y Checkout -->
+  <div id="modalCarrito" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>🛒 Tu pedido</h2>
+        <button id="btnCerrarCarrito" class="btn btn-outline btn-sm">✕</button>
+      </div>
+
+      <div id="alertaModal" class="alert alert-error"></div>
+
+      <div id="listaCarrito" style="margin-bottom: 1.2rem;"></div>
+
+      <form id="formCheckout" style="display: none;">
+        <div class="card" style="background: #f8fafc; padding: 1rem; margin-bottom: 1rem; border: 1px solid var(--border);">
+          <div style="font-weight: 700; margin-bottom: 0.75rem; color: var(--primary);">📍 Datos de entrega</div>
+
+          <div class="form-group" style="margin-bottom: 0.75rem;">
+            <label for="zonaEntrega">Zona de entrega</label>
+            <select id="zonaEntrega" class="form-control" required></select>
+          </div>
+
+          <div class="form-group" style="margin-bottom: 0;">
+            <label for="direccionEntrega">Dirección y referencia</label>
+            <input
+              type="text"
+              id="direccionEntrega"
+              class="form-control"
+              placeholder="Ej. Av. 4 de Noviembre y Calle 12 (casa esquinera portón negro)"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="metodoPago">Método de pago</label>
+          <select id="metodoPago" class="form-control" required>
+            <option value="efectivo">Efectivo contra entrega</option>
+            <option value="transferencia">Transferencia bancaria</option>
+          </select>
+        </div>
+
+        <div id="boxInstruccionesPago" class="alert alert-info show" style="font-size: 0.86rem;"></div>
+
+        <!-- Campo extra para efectivo -->
+        <div id="grupoEfectivo" class="form-group">
+          <label for="montoEfectivo">¿Con cuánto pagas? (opcional, para llevar vuelto)</label>
+          <input type="number" step="0.01" min="0" id="montoEfectivo" class="form-control" placeholder="Ej. 20.00" />
+          <div
+            id="boxVuelto"
+            style="display: none; margin-top: 0.5rem; padding: 0.6rem 0.8rem; border-radius: 8px; font-size: 0.9rem; font-weight: 700;"
+          ></div>
+        </div>
+
+        <!-- Campo extra para transferencia (Cloudinary) -->
+        <div id="grupoComprobante" class="form-group" style="display: none;">
+          <label for="archivoComprobante">Foto del comprobante de transferencia</label>
+          <input type="file" id="archivoComprobante" class="form-control" accept="image/*" />
+        </div>
+
+        <div class="card" style="background: #f8fafc; margin-bottom: 1rem; padding: 1rem;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem;">
+            <span>Subtotal:</span>
+            <strong id="resumenSubtotal">\$0.00</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+            <span>Envío:</span>
+            <strong id="resumenEnvio">\$0.00</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; font-size: 1.15rem; border-top: 1px solid var(--border); padding-top: 0.5rem;">
+            <span>Total a pagar:</span>
+            <strong id="resumenTotal" style="color: var(--primary);">\$0.00</strong>
+          </div>
+        </div>
+
+        <button type="submit" id="btnConfirmarPedido" class="btn btn-primary btn-block">
+          Confirmar pedido
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="./js/catalogo.js"></script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis pedidos | Huellas Express</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">🐾 Huellas <span>Express</span></div>
+    <nav class="nav-links">
+      <a href="/catalogo.html" class="nav-link">Catálogo</a>
+      <a href="/mis-pedidos.html" class="nav-link active">Mis pedidos</a>
+    </nav>
+    <div class="user-pill">
+      <span id="nombreUsuario">Cargando...</span>
+      <button id="btnSalir" class="btn btn-outline btn-sm">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Mis pedidos</h1>
+        <p>Revisa el estado de tus entregas y el detalle de tus compras</p>
+      </div>
+      <button id="btnActualizar" class="btn btn-outline btn-sm">↻ Actualizar</button>
+    </div>
+
+    <div id="alerta" class="alert"></div>
+
+    <section id="listaPedidos" style="display: grid; gap: 1rem;">
+      <div class="card empty-state">Cargando tus pedidos...</div>
+    </section>
+  </main>
+
+  <script type="module" src="./js/mis-pedidos.js"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+.firebase/
+.env
+.env.*
+!.env.example
+node_modules/
+*.pem
+service-account*.json

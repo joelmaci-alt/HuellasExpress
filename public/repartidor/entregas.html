@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mis Entregas | Huellas Express</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">🛵 Huellas <span>Repartidor</span></div>
+    <div class="user-pill">
+      <span id="nombreRepartidor">Cargando...</span>
+      <button id="btnSalir" class="btn btn-outline btn-sm">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Panel de Entregas</h1>
+        <p>Pedidos asignados a tu ruta de entrega</p>
+      </div>
+      <div style="display:flex; gap:0.6rem; align-items:center; flex-wrap:wrap;">
+        <select id="filtroEntregas" class="form-control" style="width:auto;">
+          <option value="activas">Entregas pendientes</option>
+          <option value="entregado">Entregados</option>
+          <option value="todas">Todas las asignadas</option>
+        </select>
+        <button id="btnActualizar" class="btn btn-outline btn-sm">↻ Actualizar</button>
+      </div>
+    </div>
+
+    <div id="alertaRep" class="alert"></div>
+
+    <!-- KPIs del repartidor -->
+    <section class="grid-kpi">
+      <div class="kpi-card">
+        <div class="kpi-label">Entregas pendientes</div>
+        <div class="kpi-value" id="kpiPendientes" style="color:var(--primary);">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pedidos entregados</div>
+        <div class="kpi-value" id="kpiEntregados" style="color:var(--success);">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Efectivo por cobrar (pendientes)</div>
+        <div class="kpi-value" id="kpiEfectivo" style="color:var(--secondary);">$0.00</div>
+      </div>
+    </section>
+
+    <section id="listaEntregas" style="display:grid; gap:1rem;">
+      <div class="card empty-state">Cargando entregas asignadas...</div>
+    </section>
+  </main>
+
+  <script type="module" src="../js/repartidor/entregas.js"></script>
+</body>
+</html>

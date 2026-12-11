@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear cuenta | Huellas Express</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <main class="auth-wrapper">
+    <section class="auth-card">
+      <div class="auth-header">
+        <div class="auth-logo">🐶</div>
+        <h1>Crea tu cuenta</h1>
+        <p>Únete a Huellas Express para consentir a tu mascota</p>
+      </div>
+
+      <div id="alerta" class="alert alert-error"></div>
+
+      <form id="formRegistro">
+        <div class="form-group">
+          <label for="nombre">Nombre completo</label>
+          <input type="text" id="nombre" class="form-control" placeholder="Tu nombre y apellido" required />
+        </div>
+
+        <div class="form-group">
+          <label for="correo">Correo electrónico</label>
+          <input type="email" id="correo" class="form-control" placeholder="ejemplo@correo.com" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="telefono">Teléfono</label>
+            <input type="tel" id="telefono" class="form-control" placeholder="0991234567" required />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Contraseña</label>
+            <input type="password" id="password" class="form-control" placeholder="Mínimo 6 caracteres" minlength="6" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="direccion">Dirección principal</label>
+          <input type="text" id="direccion" class="form-control" placeholder="Barrio, calle y referencia" required />
+        </div>
+
+        <button type="submit" id="btnRegistrar" class="btn btn-primary btn-block">
+          Crear cuenta
+        </button>
+      </form>
+
+      <div class="auth-footer">
+        ¿Ya tienes cuenta? <a href="/login.html">Inicia sesión</a>
+      </div>
+    </section>
+  </main>
+
+  <script type="module">
+    import { registrarCliente, traducirErrorAuth } from "./js/auth.js";
+
+    const form = document.getElementById("formRegistro");
+    const alerta = document.getElementById("alerta");
+    const btnRegistrar = document.getElementById("btnRegistrar");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      alerta.classList.remove("show");
+      btnRegistrar.disabled = true;
+      btnRegistrar.textContent = "Creando cuenta...";
+
+      try {
+        const cliente = await registrarCliente({
+          nombre: document.getElementById("nombre").value,
+          correo: document.getElementById("correo").value,
+          telefono: document.getElementById("telefono").value,
+          direccion: document.getElementById("direccion").value,
+          password: document.getElementById("password").value
+        });
+        window.location.href = cliente.obtenerRutaInicio();
+      } catch (err) {
+        alerta.textContent = traducirErrorAuth(err);
+        alerta.classList.add("show");
+        btnRegistrar.disabled = false;
+        btnRegistrar.textContent = "Crear cuenta";
+      }
+    });
+  </script>
+</body>
+</html>

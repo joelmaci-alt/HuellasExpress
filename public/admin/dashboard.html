@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Administrador | Huellas Express</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="brand">🐾 Huellas <span>Admin</span></div>
+    <nav class="nav-links" id="navTabs">
+      <button class="nav-link active" data-tab="pedidos" style="border:none; cursor:pointer; background:transparent;">Pedidos</button>
+      <button class="nav-link" data-tab="productos" style="border:none; cursor:pointer; background:transparent;">Productos</button>
+      <button class="nav-link" data-tab="config" style="border:none; cursor:pointer; background:transparent;">Categorías y Zonas</button>
+      <button class="nav-link" data-tab="usuarios" style="border:none; cursor:pointer; background:transparent;">Usuarios</button>
+      <button class="nav-link" data-tab="movimientos" style="border:none; cursor:pointer; background:transparent;">Auditoría Stock</button>
+    </nav>
+    <div class="user-pill">
+      <span id="nombreAdmin">Cargando...</span>
+      <button id="btnSalir" class="btn btn-outline btn-sm">Salir</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="page-header">
+      <div>
+        <h1>Panel de Control</h1>
+        <p>Administración general de Huellas Express</p>
+      </div>
+      <div style="display:flex; gap:0.6rem; flex-wrap:wrap;">
+        <button id="btnCargarDemo" class="btn btn-secondary btn-sm">⚡ Cargar datos iniciales</button>
+        <button id="btnRecargarTodo" class="btn btn-outline btn-sm">↻ Actualizar</button>
+      </div>
+    </div>
+
+    <div id="alertaAdmin" class="alert"></div>
+
+    <!-- KPIs -->
+    <section class="grid-kpi">
+      <div class="kpi-card">
+        <div class="kpi-label">Ingresos (sin cancelados)</div>
+        <div class="kpi-value" id="kpiVentas" style="color:var(--primary);">$0.00</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Pedidos activos</div>
+        <div class="kpi-value" id="kpiActivos">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Productos con stock bajo</div>
+        <div class="kpi-value" id="kpiStockBajo" style="color:var(--danger);">0</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Repartidores activos</div>
+        <div class="kpi-value" id="kpiRepartidores" style="color:var(--secondary);">0</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: PEDIDOS -->
+    <section id="tab-pedidos" class="tab-panel card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <h2>Gestión de Pedidos</h2>
+        <select id="filtroEstadoPedido" class="form-control" style="max-width:220px;">
+          <option value="">Todos los estados</option>
+          <option value="pendiente">Pendiente</option>
+          <option value="en_preparacion">En preparación</option>
+          <option value="en_camino">En camino</option>
+          <option value="entregado">Entregado</option>
+          <option value="cancelado">Cancelado</option>
+        </select>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Pedido / Fecha</th>
+              <th>Cliente y Entrega</th>
+              <th>Pago y Total</th>
+              <th>Repartidor</th>
+              <th>Estado</th>
+              <th>Acciones (State)</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyPedidos">
+            <tr><td colspan="6" class="empty-state">Cargando pedidos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 2: PRODUCTOS -->
+    <section id="tab-productos" class="tab-panel card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <h2>Catálogo e Inventario</h2>
+        <button id="btnNuevoProducto" class="btn btn-primary btn-sm">+ Nuevo producto</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>Categoría / Especie</th>
+              <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyProductos">
+            <tr><td colspan="6" class="empty-state">Cargando productos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 3: CATEGORÍAS Y ZONAS -->
+    <section id="tab-config" class="tab-panel" style="display:none;">
+      <div class="form-row" style="align-items:start;">
+        <!-- Categorías -->
+        <div class="card">
+          <h2 style="margin-bottom:1rem;">Categorías</h2>
+          <form id="formCategoria" style="display:flex; gap:0.5rem; margin-bottom:1rem;">
+            <input type="text" id="nombreCategoria" class="form-control" placeholder="Ej. Alimentos, Snacks..." required />
+            <button type="submit" class="btn btn-primary btn-sm">Agregar</button>
+          </form>
+          <div id="listaCategorias"></div>
+        </div>
+
+        <!-- Zonas de entrega -->
+        <div class="card">
+          <h2 style="margin-bottom:1rem;">Zonas de entrega</h2>
+          <form id="formZona" style="margin-bottom:1rem;">
+            <div class="form-row" style="margin-bottom:0.6rem;">
+              <input type="text" id="nombreZona" class="form-control" placeholder="Nombre de la zona" required />
+              <input type="number" step="0.01" min="0" id="costoZona" class="form-control" placeholder="Costo envío ($)" required />
+            </div>
+            <div style="display:flex; gap:0.5rem;">
+              <input type="text" id="tiempoZona" class="form-control" placeholder="Tiempo (Ej. 25-40 min)" value="30-45 min" />
+              <button type="submit" class="btn btn-primary btn-sm">Agregar zona</button>
+            </div>
+          </form>
+          <div id="listaZonas"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: USUARIOS Y REPARTIDORES -->
+    <section id="tab-usuarios" class="tab-panel card" style="display:none;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:1rem;">
+        <h2>Usuarios y Repartidores</h2>
+        <button id="btnNuevoUsuario" class="btn btn-primary btn-sm">+ Crear Repartidor / Admin</button>
+      </div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Nombre</th>
+              <th>Correo</th>
+              <th>Teléfono</th>
+              <th>Rol</th>
+              <th>Estado</th>
+              <th>Acción</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyUsuarios">
+            <tr><td colspan="6" class="empty-state">Cargando usuarios...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUDITORÍA DE STOCK -->
+    <section id="tab-movimientos" class="tab-panel card" style="display:none;">
+      <h2 style="margin-bottom:1rem;">Movimientos de Inventario</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Fecha</th>
+              <th>Producto</th>
+              <th>Tipo</th>
+              <th>Cambio</th>
+              <th>Motivo</th>
+              <th>Usuario</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyMovimientos">
+            <tr><td colspan="6" class="empty-state">Cargando movimientos...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL PRODUCTO -->
+  <div id="modalProducto" class="modal-backdrop">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="tituloModalProducto">Nuevo producto</h2>
+        <button type="button" class="btn btn-outline btn-sm btn-cerrar-modal" data-modal="modalProducto">✕</button>
+      </div>
+      <form id="formProducto">
+        <input type="hidden" id="prodId" />
+        <input type="hidden" id="prodImagenActual" />
+
+        <div class="form-group">
+          <label for="prodNombre">Nombre del producto</label>
+          <input type="text" id="prodNombre" class="form-control" required />
+        </div>
+
+        <div class="form-group">
+          <label for="prodDescripcion">Descripción</label>
+          <textarea id="prodDescripcion" class="form-control" rows="2"></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodCategoria">Categoría</label>
+            <select id="prodCategoria" class="form-control" required></select>
+          </div>
+          <div class="form-group">
+            <label for="prodEspecie">Mascota</label>
+            <select id="prodEspecie" class="form-control">
+              <option value="Perros">Perros</option>
+              <option value="Gatos">Gatos</option>
+              <option value="Ambos">Ambos</option>
+              <option value="Otros">Otros</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="prodPrecio">Precio ($)</label>
+            <input type="number" step="0.01" min="0.01" id="prodPrecio" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="prodStock">Stock actual</label>
+            <input type="number" min="0" id="prodStock" class="form-control" required />
+          </div>
+          <div class="form-group">
+            <label for="prodStockMin">Stock mínimo</label>
+            <input type="number" min="0" id="prodStockMin" class="form-control" value="5" required />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="prodImagenFile">Foto del producto (se sube a Cloudinary)</label>
+          <input type="file" id="prodImagenFile" class="form-control" accept="image/*" />
+        </div>
+
+        <button type="submit" id="btnGuardarProducto" class="btn btn-primary btn-block">Guardar producto</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL AJUSTAR STOCK -->
+  <div id="modalStock" class="modal-backdrop">
+    <div class="modal" style="max-width:420px;">
+      <div class="modal-header">
+        <h2>Ajustar stock</h2>
+        <button type="button" class="btn btn-outline btn-sm btn-cerrar-modal" data-modal="modalStock">✕</button>
+      </div>
+      <form id="formStock">
+        <input type="hidden" id="stockProdId" />
+        <p id="stockProdNombre" style="font-weight:700; margin-bottom:1rem;"></p>
+        <div class="form-group">
+          <label for="stockNuevoValor">Nuevo stock total</label>
+          <input type="number" min="0" id="stockNuevoValor" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="stockMotivo">Motivo del ajuste</label>
+          <input type="text" id="stockMotivo" class="form-control" placeholder="Ej. Ingreso de proveedor" required />
+        </div>
+        <button type="submit" id="btnGuardarStock" class="btn btn-secondary btn-block">Aplicar ajuste</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CREAR REPARTIDOR / ADMIN -->
+  <div id="modalUsuario" class="modal-backdrop">
+    <div class="modal" style="max-width:460px;">
+      <div class="modal-header">
+        <h2>Crear cuenta interna</h2>
+        <button type="button" class="btn btn-outline btn-sm btn-cerrar-modal" data-modal="modalUsuario">✕</button>
+      </div>
+      <form id="formUsuario">
+        <div class="form-group">
+          <label for="usrNombre">Nombre completo</label>
+          <input type="text" id="usrNombre" class="form-control" required />
+        </div>
+        <div class="form-group">
+          <label for="usrCorreo">Correo electrónico</label>
+          <input type="email" id="usrCorreo" class="form-control" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="usrPassword">Contraseña</label>
+            <input type="password" id="usrPassword" class="form-control" minlength="6" required />
+          </div>
+          <div class="form-group">
+            <label for="usrTelefono">Teléfono</label>
+            <input type="tel" id="usrTelefono" class="form-control" required />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="usrRol">Rol</label>
+            <select id="usrRol" class="form-control">
+              <option value="repartidor">Repartidor</option>
+              <option value="administrador">Administrador</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="usrVehiculo">Vehículo (si es repartidor)</label>
+            <input type="text" id="usrVehiculo" class="form-control" value="Moto" />
+          </div>
+        </div>
+        <button type="submit" id="btnGuardarUsuario" class="btn btn-primary btn-block">Crear cuenta</button>
+      </form>
+    </div>
+  </div>
+
+  <script type="module" src="../js/admin/dashboard.js"></script>
+</body>
+</html>
